@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz & Jeux — Web Sémantique</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --blue-50:#EFF6FF; --blue-100:#DBEAFE; --blue-200:#BFDBFE; --blue-400:#60A5FA;
+      --blue-600:#2563EB; --blue-700:#1D4ED8; --navy:#0F172A;
+      --slate-50:#F8FAFC; --slate-100:#F1F5F9; --slate-200:#E2E8F0;
+      --slate-400:#94A3B8; --slate-600:#475569; --white:#FFFFFF;
+      --green-50:#ECFDF5; --green-500:#10B981; --green-600:#059669;
+      --red-50:#FEF2F2; --red-500:#EF4444;
+      --purple-50:#F5F3FF; --purple-600:#7C3AED;
+      --amber-50:#FFFBEB; --amber-500:#F59E0B;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family:'Outfit',sans-serif; background:var(--white); color:var(--navy); overflow-x:hidden; line-height:1.6; }
+
+    nav { position:fixed; top:0; left:0; right:0; z-index:100; background:rgba(255,255,255,0.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--slate-200); height:64px; display:flex; align-items:center; }
+    .nav-inner { max-width:1100px; margin:0 auto; padding:0 2rem; width:100%; display:flex; align-items:center; justify-content:space-between; }
+    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; font-size:1.05rem; color:var(--navy); }
+    .nav-logo-badge { width:34px; height:34px; background:var(--blue-600); border-radius:9px; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:0.7rem; font-weight:700; color:white; }
+    .nav-links { display:flex; gap:2rem; list-style:none; }
+    .nav-links a { text-decoration:none; font-size:0.9rem; font-weight:500; color:var(--slate-600); position:relative; padding-bottom:3px; transition:color 0.2s; }
+    .nav-links a::after { content:''; position:absolute; bottom:0; left:0; width:0; height:2px; background:var(--blue-600); transition:width 0.25s; border-radius:2px; }
+    .nav-links a:hover { color:var(--blue-600); }
+    .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+    .nav-links a.active { color:var(--blue-600); }
+
+    .page-header { padding:7rem 2rem 4rem; background:linear-gradient(180deg,var(--blue-50) 0%,var(--white) 100%); border-bottom:1px solid var(--slate-200); }
+    .page-header-inner { max-width:1100px; margin:0 auto; }
+    .breadcrumb { font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--slate-400); margin-bottom:1rem; }
+    .breadcrumb a { color:var(--blue-600); text-decoration:none; }
+    .page-title { font-size:clamp(2.2rem,5vw,3.5rem); font-weight:800; letter-spacing:-0.03em; color:var(--navy); margin-bottom:1rem; }
+    .page-subtitle { font-size:1.1rem; color:var(--slate-600); max-width:580px; line-height:1.7; }
+
+    .section { max-width:900px; margin:0 auto; padding:5rem 2rem; }
+    .section-label { font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.75rem; display:flex; align-items:center; gap:8px; color:var(--blue-600); }
+    .section-label::before { content:''; width:24px; height:2px; background:var(--blue-600); border-radius:2px; }
+    .section-title { font-size:clamp(1.6rem,3vw,2.2rem); font-weight:800; letter-spacing:-0.025em; color:var(--navy); margin-bottom:0.75rem; }
+    .section-desc { font-size:0.95rem; color:var(--slate-600); line-height:1.7; margin-bottom:2rem; }
+
+    /* ── QUIZ ── */
+    .quiz-box { background:var(--white); border:1.5px solid var(--slate-200); border-radius:24px; padding:2.5rem; box-shadow:0 4px 24px rgba(0,0,0,0.05); }
+    .quiz-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; }
+    .quiz-counter { font-family:'JetBrains Mono',monospace; font-size:0.8rem; color:var(--slate-400); }
+    .quiz-score-badge { background:var(--blue-50); color:var(--blue-700); font-family:'JetBrains Mono',monospace; font-size:0.8rem; font-weight:700; padding:5px 14px; border-radius:100px; border:1px solid var(--blue-200); }
+    .quiz-progress { width:100%; height:6px; background:var(--slate-100); border-radius:100px; overflow:hidden; margin-bottom:2rem; }
+    .quiz-bar { height:100%; background:linear-gradient(90deg, var(--blue-600), var(--blue-400)); border-radius:100px; transition:width 0.5s cubic-bezier(.4,0,.2,1); }
+    .quiz-category { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.7rem; font-weight:600; letter-spacing:0.06em; text-transform:uppercase; padding:4px 12px; border-radius:100px; margin-bottom:1rem; }
+    .quiz-question { font-size:1.25rem; font-weight:700; color:var(--navy); margin-bottom:1.75rem; line-height:1.4; letter-spacing:-0.01em; }
+    .quiz-options { display:flex; flex-direction:column; gap:0.75rem; }
+    .quiz-opt { width:100%; text-align:left; padding:14px 20px; border-radius:14px; border:1.5px solid var(--slate-200); background:var(--white); font-size:0.95rem; font-family:'Outfit',sans-serif; font-weight:500; color:var(--slate-600); cursor:pointer; transition:all 0.2s; }
+    .quiz-opt:hover:not(:disabled) { border-color:var(--blue-300); background:var(--blue-50); color:var(--blue-700); }
+    .quiz-opt.correct { border-color:var(--green-500)!important; background:var(--green-50)!important; color:var(--green-600)!important; font-weight:600; }
+    .quiz-opt.wrong { border-color:var(--red-500)!important; background:var(--red-50)!important; color:var(--red-500)!important; }
+    .quiz-feedback { margin-top:1.25rem; padding:1rem 1.25rem; border-radius:12px; font-size:0.88rem; line-height:1.6; display:none; }
+    .quiz-feedback.show { display:block; animation:fadeUp 0.3s ease; }
+    .quiz-feedback.ok { background:var(--green-50); border:1px solid #A7F3D0; color:#065F46; }
+    .quiz-feedback.ko { background:var(--red-50); border:1px solid #FECACA; color:#7F1D1D; }
+    .quiz-next { margin-top:1.25rem; padding:12px 28px; border-radius:100px; background:var(--blue-600); color:white; font-weight:600; font-size:0.9rem; border:none; cursor:pointer; transition:all 0.2s; display:none; font-family:'Outfit',sans-serif; }
+    .quiz-next:hover { background:var(--blue-700); transform:translateY(-1px); }
+    .quiz-next.show { display:inline-flex; align-items:center; gap:6px; }
+
+    /* RESULT */
+    .quiz-result { display:none; text-align:center; padding:1rem; }
+    .quiz-result.show { display:block; animation:fadeUp 0.5s ease; }
+    .result-emoji { font-size:4rem; margin-bottom:1rem; }
+    .result-title { font-size:1.8rem; font-weight:800; color:var(--navy); margin-bottom:0.5rem; letter-spacing:-0.02em; }
+    .result-score { font-size:3.5rem; font-weight:900; color:var(--blue-600); font-family:'JetBrains Mono',monospace; letter-spacing:-0.04em; }
+    .result-msg { font-size:1rem; color:var(--slate-600); margin:0.75rem 0 1.75rem; }
+    .result-bars { display:flex; flex-direction:column; gap:0.5rem; margin:1.5rem 0; text-align:left; }
+    .result-bar-row { display:flex; align-items:center; gap:0.75rem; font-size:0.82rem; }
+    .result-bar-label { color:var(--slate-600); width:130px; flex-shrink:0; font-family:'JetBrains Mono',monospace; font-size:0.72rem; }
+    .result-bar-track { flex:1; height:8px; background:var(--slate-100); border-radius:100px; overflow:hidden; }
+    .result-bar-fill { height:100%; border-radius:100px; background:var(--blue-600); transition:width 1s ease; }
+    .btn-restart { padding:12px 28px; border-radius:100px; background:var(--blue-600); color:white; font-weight:600; font-size:0.9rem; border:none; cursor:pointer; transition:all 0.2s; font-family:'Outfit',sans-serif; margin-top:0.5rem; }
+    .btn-restart:hover { background:var(--blue-700); }
+
+    /* ── DRAG & DROP ── */
+    .dnd-box { background:var(--slate-50); border:1.5px solid var(--slate-200); border-radius:24px; padding:2.5rem; }
+    .dnd-grid { display:grid; grid-template-columns:1fr 1fr; gap:2rem; margin-top:1.5rem; }
+    .dnd-col-label { font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:600; color:var(--slate-400); letter-spacing:0.08em; text-transform:uppercase; margin-bottom:0.75rem; }
+    .dnd-items { display:flex; flex-direction:column; gap:0.6rem; }
+    .drag-card { padding:12px 18px; border-radius:12px; border:1.5px solid var(--slate-200); background:var(--white); font-size:0.9rem; font-weight:600; color:var(--navy); cursor:grab; transition:all 0.2s; user-select:none; }
+    .drag-card:active { cursor:grabbing; opacity:0.7; transform:scale(0.97); }
+    .drag-card.dragging { opacity:0.4; }
+    .drag-card.matched { opacity:0.35; cursor:default; border-style:dashed; }
+    .drop-zone { padding:12px 18px; border-radius:12px; border:2px dashed var(--slate-200); background:var(--white); font-size:0.85rem; color:var(--slate-400); transition:all 0.2s; min-height:50px; display:flex; align-items:center; }
+    .drop-zone.over { border-color:var(--blue-400); background:var(--blue-50); color:var(--blue-600); }
+    .drop-zone.matched-ok { border:1.5px solid var(--green-500); background:var(--green-50); color:var(--green-600); font-weight:600; font-size:0.85rem; }
+    .drop-zone.matched-ok::before { content:'✅ '; }
+    .dnd-feedback { margin-top:1.5rem; padding:1rem 1.25rem; border-radius:12px; text-align:center; font-weight:600; display:none; }
+    .dnd-feedback.show { display:block; animation:fadeUp 0.3s ease; }
+    .dnd-feedback.ok { background:var(--green-50); border:1px solid #A7F3D0; color:#065F46; }
+    .btn-reset { margin-top:1rem; padding:9px 22px; border-radius:100px; background:var(--slate-100); color:var(--slate-600); font-size:0.85rem; font-weight:600; border:1.5px solid var(--slate-200); cursor:pointer; transition:all 0.2s; font-family:'Outfit',sans-serif; display:none; }
+    .btn-reset:hover { background:var(--slate-200); }
+    .btn-reset.show { display:inline-block; }
+
+    /* ── HIÉRARCHIE ONTOLOGIE ── */
+    .onto-game-box { background:var(--navy); border-radius:24px; padding:2.5rem; color:white; }
+    .onto-game-title { font-size:1.1rem; font-weight:700; margin-bottom:0.4rem; }
+    .onto-game-desc { font-size:0.85rem; color:rgba(255,255,255,0.55); margin-bottom:1.75rem; }
+    .onto-pool { display:flex; flex-wrap:wrap; gap:0.6rem; margin-bottom:2rem; min-height:50px; }
+    .onto-chip { padding:8px 16px; border-radius:100px; background:rgba(255,255,255,0.08); border:1.5px solid rgba(255,255,255,0.15); font-size:0.85rem; font-weight:600; color:rgba(255,255,255,0.85); cursor:pointer; transition:all 0.2s; }
+    .onto-chip:hover { background:rgba(255,255,255,0.15); border-color:var(--blue-400); }
+    .onto-chip.used { opacity:0.3; cursor:default; pointer-events:none; }
+    .onto-levels { display:flex; flex-direction:column; gap:0.75rem; }
+    .onto-level { display:flex; align-items:center; gap:1rem; }
+    .onto-level-label { font-family:'JetBrains Mono',monospace; font-size:0.68rem; color:rgba(255,255,255,0.35); width:70px; flex-shrink:0; text-align:right; }
+    .onto-slot { flex:1; padding:11px 18px; border-radius:12px; border:1.5px dashed rgba(255,255,255,0.15); background:rgba(255,255,255,0.03); font-size:0.88rem; color:rgba(255,255,255,0.3); min-height:46px; display:flex; align-items:center; cursor:pointer; transition:all 0.2s; }
+    .onto-slot:hover:not(.filled) { border-color:var(--blue-400); background:rgba(37,99,235,0.1); }
+    .onto-slot.filled { border-style:solid; border-color:rgba(255,255,255,0.2); background:rgba(255,255,255,0.06); color:white; font-weight:600; cursor:default; }
+    .onto-slot.correct { border-color:var(--green-500)!important; background:rgba(16,185,129,0.12)!important; color:#34D399!important; }
+    .onto-slot.wrong { border-color:var(--red-500)!important; background:rgba(239,68,68,0.12)!important; color:#F87171!important; }
+    .onto-controls { display:flex; gap:0.75rem; margin-top:1.5rem; flex-wrap:wrap; }
+    .onto-btn { padding:10px 22px; border-radius:100px; font-size:0.85rem; font-weight:600; border:none; cursor:pointer; transition:all 0.2s; font-family:'Outfit',sans-serif; }
+    .onto-btn.check { background:var(--blue-600); color:white; }
+    .onto-btn.check:hover { background:var(--blue-700); }
+    .onto-btn.reset { background:rgba(255,255,255,0.08); color:rgba(255,255,255,0.7); border:1.5px solid rgba(255,255,255,0.15); }
+    .onto-btn.reset:hover { background:rgba(255,255,255,0.15); }
+    .onto-feedback { margin-top:1.25rem; padding:1rem 1.25rem; border-radius:12px; font-size:0.88rem; line-height:1.6; display:none; }
+    .onto-feedback.show { display:block; animation:fadeUp 0.3s ease; }
+    .onto-feedback.ok { background:rgba(16,185,129,0.15); border:1px solid rgba(16,185,129,0.3); color:#34D399; }
+    .onto-feedback.ko { background:rgba(239,68,68,0.12); border:1px solid rgba(239,68,68,0.3); color:#F87171; }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity 0.6s ease,transform 0.6s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    footer { background:var(--navy); color:rgba(255,255,255,0.6); padding:3rem 2rem; margin-top:4rem; }
+    .footer-inner { max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+    .footer-logo { display:flex; align-items:center; gap:10px; color:white; font-weight:700; }
+    .footer-info { font-size:0.8rem; text-align:right; line-height:1.6; }
+    .footer-info strong { color:rgba(255,255,255,0.85); }
+    .page-nav { max-width:900px; margin:0 auto; padding:2rem 2rem 0; display:flex; justify-content:flex-start; }
+    .page-nav-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 24px; border-radius:100px; font-weight:600; font-size:0.9rem; text-decoration:none; border:1.5px solid var(--slate-200); color:var(--slate-600); transition:all 0.2s; }
+    .page-nav-btn:hover { border-color:var(--blue-200); color:var(--blue-700); background:var(--blue-50); }
+
+    @media(max-width:768px) {
+      .nav-links { display:none; }
+      .dnd-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <div class="nav-logo-badge">WS</div>
+      Web Sémantique
+    </a>
+    <ul class="nav-links">
+      <li><a href="index.html">Accueil</a></li>
+      <li><a href="concepts.html">Concepts</a></li>
+      <li><a href="cas-reels.html">Cas réels</a></li>
+      <li><a href="quiz.html" class="active">Quiz & Jeux</a></li>
+    </ul>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div class="breadcrumb"><a href="index.html">Accueil</a> / Quiz & Jeux</div>
+    <h1 class="page-title">Quiz & Jeux</h1>
+    <p class="page-subtitle">Testez vos connaissances sur les métadonnées, les ontologies et le contrôle de vocabulaire — 3 activités interactives.</p>
+  </div>
+</div>
+
+<!-- ═══ QUIZ ═══ -->
+<section class="section reveal">
+  <div class="section-label">Activité 1</div>
+  <h2 class="section-title">Quiz — 8 questions</h2>
+  <p class="section-desc">Une question à la fois. Chaque bonne réponse est expliquée.</p>
+
+  <div class="quiz-box">
+    <!-- En cours -->
+    <div id="quiz-playing">
+      <div class="quiz-top">
+        <span class="quiz-counter">Question <span id="q-num">1</span> / 8</span>
+        <span class="quiz-score-badge">Score : <span id="q-score">0</span></span>
+      </div>
+      <div class="quiz-progress"><div class="quiz-bar" id="q-bar" style="width:12.5%"></div></div>
+      <div class="quiz-category" id="q-category"></div>
+      <div class="quiz-question" id="q-text"></div>
+      <div class="quiz-options" id="q-opts"></div>
+      <div class="quiz-feedback" id="q-feedback"></div>
+      <button class="quiz-next" id="q-next" onclick="nextQuestion()">Question suivante →</button>
+    </div>
+    <!-- Résultat -->
+    <div class="quiz-result" id="quiz-result">
+      <div class="result-emoji" id="r-emoji"></div>
+      <div class="result-title">Quiz terminé !</div>
+      <div class="result-score" id="r-score"></div>
+      <div class="result-msg" id="r-msg"></div>
+      <div class="result-bars">
+        <div class="result-bar-row">
+          <div class="result-bar-label">Métadonnées</div>
+          <div class="result-bar-track"><div class="result-bar-fill" id="bar-meta" style="width:0%"></div></div>
+        </div>
+        <div class="result-bar-row">
+          <div class="result-bar-label">Ontologies</div>
+          <div class="result-bar-track"><div class="result-bar-fill" id="bar-onto" style="width:0%"></div></div>
+        </div>
+        <div class="result-bar-row">
+          <div class="result-bar-label">Vocabulaire</div>
+          <div class="result-bar-track"><div class="result-bar-fill" id="bar-vocab" style="width:0%"></div></div>
+        </div>
+      </div>
+      <button class="btn-restart" onclick="restartQuiz()">🔄 Recommencer</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ DRAG & DROP ═══ -->
+<section class="section reveal" style="padding-top:0;">
+  <div class="section-label">Activité 2</div>
+  <h2 class="section-title">Glisser-déposer</h2>
+  <p class="section-desc">Faites glisser chaque concept vers sa définition correcte.</p>
+
+  <div class="dnd-box">
+    <div class="dnd-grid">
+      <div>
+        <div class="dnd-col-label">Concepts</div>
+        <div class="dnd-items" id="dnd-concepts"></div>
+      </div>
+      <div>
+        <div class="dnd-col-label">Définitions</div>
+        <div class="dnd-items" id="dnd-defs"></div>
+      </div>
+    </div>
+    <div class="dnd-feedback" id="dnd-feedback"></div>
+    <button class="btn-reset" id="dnd-reset" onclick="initDnD()">🔄 Réinitialiser</button>
+  </div>
+</section>
+
+<!-- ═══ JEU HIÉRARCHIE ONTOLOGIE ═══ -->
+<section class="section reveal" style="padding-top:0;">
+  <div class="section-label">Activité 3</div>
+  <h2 class="section-title">Construis l'ontologie</h2>
+  <p class="section-desc">Clique sur les concepts dans le bon ordre hiérarchique — du plus général au plus spécifique.</p>
+
+  <div class="onto-game-box">
+    <div class="onto-game-title">🕸️ Hiérarchie à reconstituer</div>
+    <div class="onto-game-desc">Domaine : Biologie — Classe ➜ Sous-classe ➜ Ordre ➜ Famille ➜ Espèce</div>
+
+    <div class="onto-pool" id="onto-pool"></div>
+
+    <div class="onto-levels" id="onto-levels">
+      <div class="onto-level">
+        <div class="onto-level-label">Niveau 1</div>
+        <div class="onto-slot" id="slot-0" onclick="fillSlot(0)">Cliquez pour placer un concept</div>
+      </div>
+      <div class="onto-level" style="padding-left:1.5rem;">
+        <div class="onto-level-label">Niveau 2</div>
+        <div class="onto-slot" id="slot-1" onclick="fillSlot(1)">Cliquez pour placer un concept</div>
+      </div>
+      <div class="onto-level" style="padding-left:3rem;">
+        <div class="onto-level-label">Niveau 3</div>
+        <div class="onto-slot" id="slot-2" onclick="fillSlot(2)">Cliquez pour placer un concept</div>
+      </div>
+      <div class="onto-level" style="padding-left:4.5rem;">
+        <div class="onto-level-label">Niveau 4</div>
+        <div class="onto-slot" id="slot-3" onclick="fillSlot(3)">Cliquez pour placer un concept</div>
+      </div>
+      <div class="onto-level" style="padding-left:6rem;">
+        <div class="onto-level-label">Niveau 5</div>
+        <div class="onto-slot" id="slot-4" onclick="fillSlot(4)">Cliquez pour placer un concept</div>
+      </div>
+    </div>
+
+    <div class="onto-controls">
+      <button class="onto-btn check" onclick="checkOnto()">✓ Vérifier</button>
+      <button class="onto-btn reset" onclick="resetOnto()">↺ Réinitialiser</button>
+    </div>
+    <div class="onto-feedback" id="onto-feedback"></div>
+  </div>
+</section>
+
+<div class="page-nav">
+  <a href="cas-reels.html" class="page-nav-btn">← Cas réels</a>
+</div>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo">
+      <div class="nav-logo-badge">WS</div>
+      Web Sémantique
+    </div>
+    <div class="footer-info">
+      <strong>Architecture de l'information</strong><br>
+      Ingénierie de l'Information Numérique · 2025–2026
+    </div>
+  </div>
+</footer>
+
+<script>
+// ══════════════════════════════
+//  QUIZ
+// ══════════════════════════════
+const questions = [
+  {
+    cat:'Métadonnées', catColor:'#2563EB', catBg:'#EFF6FF',
+    q:"Quelle est la définition exacte d'une métadonnée ?",
+    opts:["Une donnée qui décrit une autre donnée","Un fichier de configuration système","Un langage de balisage HTML","Une base de données relationnelle"],
+    ans:0,
+    explain:"Une métadonnée est littéralement une 'donnée sur une donnée'. Exemple : pour une photo, les métadonnées incluent la date, le lieu, la résolution — elles décrivent la photo sans en faire partie."
+  },
+  {
+    cat:'Métadonnées', catColor:'#2563EB', catBg:'#EFF6FF',
+    q:"Dublin Core est un standard qui définit combien d'éléments de métadonnées ?",
+    opts:["5 éléments","10 éléments","15 éléments","25 éléments"],
+    ans:2,
+    explain:"Dublin Core (DC) définit exactement 15 éléments : title, creator, subject, description, publisher, contributor, date, type, format, identifier, source, language, relation, coverage, rights."
+  },
+  {
+    cat:'Ontologies', catColor:'#7C3AED', catBg:'#F5F3FF',
+    q:"Qu'est-ce qu'une ontologie en informatique ?",
+    opts:["Un type de base de données NoSQL","Une représentation formelle des connaissances d'un domaine","Un algorithme de compression de données","Un protocole de communication réseau"],
+    ans:1,
+    explain:"Une ontologie est une représentation formelle des concepts d'un domaine, de leurs propriétés et de leurs relations. Elle permet aux machines de raisonner sur ces connaissances."
+  },
+  {
+    cat:'Ontologies', catColor:'#7C3AED', catBg:'#F5F3FF',
+    q:"Que signifie l'acronyme OWL dans le contexte du Web sémantique ?",
+    opts:["Open Web Language","Object Workflow Library","Web Ontology Language","Online Writing Lexicon"],
+    ans:2,
+    explain:"OWL (Web Ontology Language) est le langage de référence du W3C pour créer des ontologies sur le Web. Il est construit sur RDF et offre une logique plus riche que RDFS."
+  },
+  {
+    cat:'Ontologies', catColor:'#7C3AED', catBg:'#F5F3FF',
+    q:"Dans un triplet RDF, quelle est la structure correcte ?",
+    opts:["Sujet — Verbe — Complément","Sujet — Prédicat — Objet","Classe — Propriété — Valeur","Entité — Relation — Entité"],
+    ans:1,
+    explain:"Un triplet RDF suit toujours la structure Sujet–Prédicat–Objet. Exemple : <Paris> <est-la-capitale-de> <France>. Cette structure permet d'exprimer des faits de façon formelle et machine-lisible."
+  },
+  {
+    cat:'Vocabulaire contrôlé', catColor:'#059669', catBg:'#ECFDF5',
+    q:"Quel est le but principal d'un vocabulaire contrôlé ?",
+    opts:["Compresser les fichiers texte","Normaliser les termes pour éviter synonymes et ambiguïtés","Accélérer les requêtes SQL","Chiffrer les communications réseau"],
+    ans:1,
+    explain:"Un vocabulaire contrôlé garantit que tous les acteurs d'un système utilisent le même terme pour désigner le même concept — éliminant ainsi les problèmes de synonymie (voiture/auto/bagnole) et d'ambiguïté (Apple)."
+  },
+  {
+    cat:'Vocabulaire contrôlé', catColor:'#059669', catBg:'#ECFDF5',
+    q:"Quel standard médical mappe les termes cliniques vers des concepts uniques (ex : céphalée = headache = Kopfschmerzen) ?",
+    opts:["Dublin Core","Schema.org","SNOMED CT","HL7 v2"],
+    ans:2,
+    explain:"SNOMED CT (Systematized Nomenclature of Medicine – Clinical Terms) est le thésaurus médical international de référence. Il attribue un identifiant unique à chaque concept clinique, indépendamment de la langue."
+  },
+  {
+    cat:'Web sémantique', catColor:'#F59E0B', catBg:'#FFFBEB',
+    q:"Quelle base de connaissances structurée, librement accessible, contient plus de 100 millions d'éléments interrogeables en SPARQL ?",
+    opts:["Google Scholar","Wikidata","PubMed","DBpedia Classic"],
+    ans:1,
+    explain:"Wikidata (projet Wikimedia) est une base de connaissances libre, collaborative et multilingue. Elle est interrogeable via SPARQL et alimente Wikipedia, ainsi que de nombreux systèmes d'IA."
+  }
+];
+
+let qIdx = 0, score = 0, catScores = { 'Métadonnées':[0,0], 'Ontologies':[0,0], 'Vocabulaire contrôlé':[0,0], 'Web sémantique':[0,0] };
+
+function renderQuestion() {
+  const q = questions[qIdx];
+  document.getElementById('q-num').textContent = qIdx + 1;
+  document.getElementById('q-bar').style.width = ((qIdx + 1) / 8 * 100) + '%';
+  const cat = document.getElementById('q-category');
+  cat.textContent = q.cat;
+  cat.style.background = q.catBg;
+  cat.style.color = q.catColor;
+  cat.style.border = '1px solid ' + q.catColor + '33';
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-feedback').className = 'quiz-feedback';
+  document.getElementById('q-next').className = 'quiz-next';
+  const opts = document.getElementById('q-opts');
+  opts.innerHTML = '';
+  q.opts.forEach((o, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'quiz-opt';
+    btn.textContent = o;
+    btn.onclick = () => checkAnswer(i);
+    opts.appendChild(btn);
+  });
+}
+
+function checkAnswer(i) {
+  const q = questions[qIdx];
+  const btns = document.querySelectorAll('.quiz-opt');
+  btns.forEach(b => b.disabled = true);
+  const fb = document.getElementById('q-feedback');
+  const catKey = Object.keys(catScores).find(k => q.cat.includes(k)) || q.cat;
+  if (catScores[catKey]) catScores[catKey][1]++;
+  if (i === q.ans) {
+    score++;
+    btns[i].classList.add('correct');
+    fb.textContent = '✅ Correct ! ' + q.explain;
+    fb.className = 'quiz-feedback show ok';
+    if (catScores[catKey]) catScores[catKey][0]++;
+  } else {
+    btns[i].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    fb.textContent = '❌ ' + q.explain;
+    fb.className = 'quiz-feedback show ko';
+  }
+  document.getElementById('q-score').textContent = score;
+  document.getElementById('q-next').className = 'quiz-next show';
+}
+
+function nextQuestion() {
+  qIdx++;
+  if (qIdx < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  document.getElementById('quiz-playing').style.display = 'none';
+  const r = document.getElementById('quiz-result');
+  r.className = 'quiz-result show';
+  const pct = Math.round(score / 8 * 100);
+  document.getElementById('r-score').textContent = score + ' / 8';
+  const emojis = ['😅','🤔','👍','🎯','🏆'];
+  const msgs = ['Relisez les concepts — tout est dans les 3 pages !','Pas mal ! Quelques révisions et vous maîtrisez.','Bien joué ! Vous avez bien assimilé les bases.','Très bien ! Vous maîtrisez le sujet.','Parfait ! Expert·e en Web sémantique 🎓'];
+  const idx = Math.floor(pct / 20);
+  document.getElementById('r-emoji').textContent = emojis[Math.min(idx, 4)];
+  document.getElementById('r-msg').textContent = msgs[Math.min(idx, 4)];
+  setTimeout(() => {
+    const meta = catScores['Métadonnées'];
+    const onto = catScores['Ontologies'];
+    const voc = catScores['Vocabulaire contrôlé'];
+    document.getElementById('bar-meta').style.width = (meta[1] ? meta[0]/meta[1]*100 : 0) + '%';
+    document.getElementById('bar-onto').style.width = (onto[1] ? onto[0]/onto[1]*100 : 0) + '%';
+    document.getElementById('bar-vocab').style.width = (voc[1] ? voc[0]/voc[1]*100 : 0) + '%';
+  }, 400);
+}
+
+function restartQuiz() {
+  qIdx = 0; score = 0;
+  catScores = { 'Métadonnées':[0,0], 'Ontologies':[0,0], 'Vocabulaire contrôlé':[0,0], 'Web sémantique':[0,0] };
+  document.getElementById('q-score').textContent = '0';
+  document.getElementById('quiz-playing').style.display = 'block';
+  document.getElementById('quiz-result').className = 'quiz-result';
+  renderQuestion();
+}
+
+renderQuestion();
+
+// ══════════════════════════════
+//  DRAG & DROP
+// ══════════════════════════════
+const dndData = [
+  { concept:'Métadonnées',         def:'Données qui décrivent d\'autres données' },
+  { concept:'Ontologie',           def:'Modèle formel des relations entre concepts' },
+  { concept:'Vocabulaire contrôlé',def:'Liste normalisée de termes autorisés' },
+  { concept:'RDF',                 def:'Framework de description de ressources par triplets' },
+  { concept:'Dublin Core',         def:'Standard de 15 éléments pour décrire toute ressource' },
+  { concept:'SPARQL',              def:'Langage de requête pour les graphes RDF' }
+];
+
+let draggedId = null, dndMatched = 0;
+
+function initDnD() {
+  dndMatched = 0;
+  draggedId = null;
+  document.getElementById('dnd-feedback').className = 'dnd-feedback';
+  document.getElementById('dnd-reset').className = 'btn-reset';
+  const concepts = document.getElementById('dnd-concepts');
+  const defs = document.getElementById('dnd-defs');
+  concepts.innerHTML = '';
+  defs.innerHTML = '';
+  const shuffledC = [...dndData].sort(() => Math.random() - 0.5);
+  const shuffledD = [...dndData].sort(() => Math.random() - 0.5);
+  shuffledC.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'drag-card';
+    el.textContent = d.concept;
+    el.draggable = true;
+    el.dataset.concept = d.concept;
+    el.addEventListener('dragstart', () => { draggedId = d.concept; el.classList.add('dragging'); });
+    el.addEventListener('dragend', () => el.classList.remove('dragging'));
+    concepts.appendChild(el);
+  });
+  shuffledD.forEach(d => {
+    const el = document.createElement('div');
+    el.className = 'drop-zone';
+    el.textContent = d.def;
+    el.dataset.answer = d.concept;
+    el.addEventListener('dragover', e => { e.preventDefault(); el.classList.add('over'); });
+    el.addEventListener('dragleave', () => el.classList.remove('over'));
+    el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); checkDrop(el); });
+    defs.appendChild(el);
+  });
+}
+
+function checkDrop(zone) {
+  if (!draggedId) return;
+  if (draggedId === zone.dataset.answer) {
+    zone.className = 'drop-zone matched-ok';
+    zone.textContent = draggedId + ' → ' + zone.textContent;
+    const src = document.querySelector(`[data-concept="${draggedId}"]`);
+    if (src) src.classList.add('matched');
+    dndMatched++;
+    if (dndMatched === dndData.length) {
+      const fb = document.getElementById('dnd-feedback');
+      fb.textContent = '🎉 Bravo ! Tous les concepts sont correctement reliés !';
+      fb.className = 'dnd-feedback show ok';
+      document.getElementById('dnd-reset').className = 'btn-reset show';
+    }
+  } else {
+    zone.style.borderColor = 'var(--red-500)';
+    zone.style.background = 'var(--red-50)';
+    setTimeout(() => { zone.style.borderColor = ''; zone.style.background = ''; }, 700);
+  }
+  draggedId = null;
+}
+
+initDnD();
+
+// ══════════════════════════════
+//  JEU ONTOLOGIE HIÉRARCHIE
+// ══════════════════════════════
+const ontoCorrect = ['Être vivant','Animal','Mammifère','Félidé','Chat'];
+const ontoChips = [...ontoCorrect, 'Minéral','Plante','Reptile','Chien','Insecte'].sort(() => Math.random() - 0.5);
+let ontoSelected = null, ontoSlots = [null, null, null, null, null];
+
+function initOnto() {
+  const pool = document.getElementById('onto-pool');
+  pool.innerHTML = '';
+  ontoChips.forEach(c => {
+    const chip = document.createElement('div');
+    chip.className = 'onto-chip';
+    chip.textContent = c;
+    chip.dataset.concept = c;
+    chip.onclick = () => selectChip(chip);
+    pool.appendChild(chip);
+  });
+  ontoSlots = [null, null, null, null, null];
+  for (let i = 0; i < 5; i++) {
+    const slot = document.getElementById('slot-' + i);
+    slot.className = 'onto-slot';
+    slot.textContent = 'Cliquez pour placer un concept';
+  }
+  document.getElementById('onto-feedback').className = 'onto-feedback';
+  ontoSelected = null;
+}
+
+function selectChip(chip) {
+  if (chip.classList.contains('used')) return;
+  document.querySelectorAll('.onto-chip').forEach(c => c.style.outline = '');
+  chip.style.outline = '2px solid var(--blue-400)';
+  ontoSelected = chip.dataset.concept;
+}
+
+function fillSlot(idx) {
+  if (!ontoSelected) return;
+  const slot = document.getElementById('slot-' + idx);
+  if (slot.classList.contains('correct')) return;
+  // Libérer l'ancien chip si déjà rempli
+  if (ontoSlots[idx]) {
+    const old = document.querySelector(`[data-concept="${ontoSlots[idx]}"]`);
+    if (old) { old.classList.remove('used'); old.style.outline = ''; }
+  }
+  ontoSlots[idx] = ontoSelected;
+  slot.className = 'onto-slot filled';
+  slot.textContent = ontoSelected;
+  const chip = document.querySelector(`[data-concept="${ontoSelected}"]`);
+  if (chip) { chip.classList.add('used'); chip.style.outline = ''; }
+  ontoSelected = null;
+}
+
+function checkOnto() {
+  let allCorrect = true;
+  for (let i = 0; i < 5; i++) {
+    const slot = document.getElementById('slot-' + i);
+    if (ontoSlots[i] === ontoCorrect[i]) {
+      slot.className = 'onto-slot filled correct';
+    } else {
+      slot.className = 'onto-slot filled wrong';
+      allCorrect = false;
+    }
+  }
+  const fb = document.getElementById('onto-feedback');
+  if (allCorrect) {
+    fb.textContent = '🎉 Parfait ! Être vivant → Animal → Mammifère → Félidé → Chat — hiérarchie ontologique correcte !';
+    fb.className = 'onto-feedback show ok';
+  } else {
+    fb.textContent = '❌ Quelques erreurs. Rappelez-vous : du plus général (Être vivant) au plus spécifique (Chat, espèce Felis catus).';
+    fb.className = 'onto-feedback show ko';
+  }
+}
+
+function resetOnto() {
+  initOnto();
+}
+
+initOnto();
+
+// SCROLL REVEAL
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); } });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>

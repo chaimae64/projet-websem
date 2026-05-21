@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web Sémantique — Métadonnées, Ontologies & Vocabulaire</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-50:  #EFF6FF;
+      --blue-100: #DBEAFE;
+      --blue-200: #BFDBFE;
+      --blue-400: #60A5FA;
+      --blue-600: #2563EB;
+      --blue-700: #1D4ED8;
+      --blue-800: #1E40AF;
+      --blue-900: #1E3A8A;
+      --navy:     #0F172A;
+      --slate-50: #F8FAFC;
+      --slate-100:#F1F5F9;
+      --slate-200:#E2E8F0;
+      --slate-400:#94A3B8;
+      --slate-600:#475569;
+      --slate-700:#334155;
+      --white:    #FFFFFF;
+      --accent:   #2563EB;
+      --accent-light: #EFF6FF;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--white);
+      color: var(--navy);
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      background: rgba(255,255,255,0.92);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--slate-200);
+      height: 64px;
+      display: flex;
+      align-items: center;
+    }
+
+    .nav-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 2rem;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--navy);
+    }
+
+    .nav-logo-badge {
+      width: 34px; height: 34px;
+      background: var(--blue-600);
+      border-radius: 9px;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: white;
+      letter-spacing: -0.5px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--slate-600);
+      position: relative;
+      padding-bottom: 3px;
+      transition: color 0.2s;
+    }
+
+    .nav-links a::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      width: 0; height: 2px;
+      background: var(--blue-600);
+      transition: width 0.25s ease;
+      border-radius: 2px;
+    }
+
+    .nav-links a:hover { color: var(--blue-600); }
+    .nav-links a:hover::after,
+    .nav-links a.active::after { width: 100%; }
+    .nav-links a.active { color: var(--blue-600); }
+
+    /* ── HERO ── */
+    .hero {
+      padding-top: 64px;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% -10%, rgba(37,99,235,0.08) 0%, transparent 70%),
+        linear-gradient(180deg, var(--blue-50) 0%, var(--white) 100%);
+      z-index: 0;
+    }
+
+    /* Grid décoratif */
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(var(--blue-100) 1px, transparent 1px),
+        linear-gradient(90deg, var(--blue-100) 1px, transparent 1px);
+      background-size: 60px 60px;
+      opacity: 0.4;
+      mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, black 0%, transparent 70%);
+      z-index: 0;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 5rem 2rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .hero-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-50);
+      border: 1px solid var(--blue-200);
+      border-radius: 100px;
+      padding: 6px 16px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--blue-700);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.1s forwards;
+    }
+    .card-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-label-dot {
+      width: 6px; height: 6px;
+      background: var(--blue-600);
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero-title {
+      font-size: clamp(2.8rem, 6vw, 5.5rem);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--navy);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.25s forwards;
+    }
+
+    .hero-title span {
+      color: var(--blue-600);
+      position: relative;
+      display: inline-block;
+    }
+
+    .hero-title span::after {
+      content: '';
+      position: absolute;
+      bottom: 4px; left: 0; right: 0;
+      height: 6px;
+      background: var(--blue-200);
+      border-radius: 3px;
+      z-index: -1;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      font-weight: 400;
+      color: var(--slate-600);
+      max-width: 600px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.4s forwards;
+    }
+
+    .hero-cta-row {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.55s forwards;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--blue-600);
+      color: white;
+      padding: 14px 28px;
+      border-radius: 100px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--blue-700);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(37,99,235,0.25);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: transparent;
+      color: var(--slate-600);
+      padding: 14px 28px;
+      border-radius: 100px;
+      font-weight: 500;
+      font-size: 0.95rem;
+      text-decoration: none;
+      border: 1.5px solid var(--slate-200);
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--blue-300);
+      color: var(--blue-700);
+      background: var(--blue-50);
+    }
+
+    /* ── STATS BAND ── */
+    .stats-band {
+      position: relative;
+      z-index: 1;
+      max-width: 1100px;
+      margin: 3rem auto 0;
+      padding: 0 2rem;
+      opacity: 0;
+      animation: fadeUp 0.7s ease 0.7s forwards;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5px;
+      background: var(--slate-200);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .stat-item {
+      background: var(--white);
+      padding: 1.5rem 2rem;
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--blue-600);
+      letter-spacing: -0.03em;
+      font-family: 'JetBrains Mono', monospace;
+      display: block;
+    }
+
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--slate-600);
+      margin-top: 4px;
+      line-height: 1.4;
+    }
+
+    .stat-source {
+      font-size: 0.7rem;
+      color: var(--slate-400);
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 4px;
+    }
+
+    /* ── PROBLEMATIQUE ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 6rem 2rem;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--blue-600);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 24px; height: 2px;
+      background: var(--blue-600);
+      border-radius: 2px;
+    }
+
+    .section-title {
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--navy);
+      line-height: 1.15;
+      margin-bottom: 1.5rem;
+    }
+
+    .section-desc {
+      font-size: 1.05rem;
+      color: var(--slate-600);
+      max-width: 600px;
+      line-height: 1.75;
+      margin-bottom: 3rem;
+    }
+
+    /* Problématique layout */
+    .problematique-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3rem;
+      align-items: center;
+    }
+
+    .problematique-visual {
+      background: var(--slate-50);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .chaos-data {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 1.5rem;
+    }
+
+    .data-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .data-tag.chaos {
+      background: var(--slate-100);
+      color: var(--slate-400);
+      transform: rotate(var(--rot, 0deg));
+    }
+
+    .chaos-arrow {
+      text-align: center;
+      font-size: 1.5rem;
+      color: var(--blue-600);
+      margin: 1rem 0;
+    }
+
+    .structured-data {
+      background: var(--white);
+      border: 1px solid var(--blue-200);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      line-height: 1.8;
+    }
+
+    .json-k { color: var(--blue-600); }
+    .json-v { color: #059669; }
+    .json-b { color: var(--slate-400); }
+
+    /* ── 3 CONCEPTS CARDS ── */
+    .concepts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.5rem;
+      margin-top: 3rem;
+    }
+
+    .concept-card {
+      background: var(--white);
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem 2rem;
+      text-decoration: none;
+      color: inherit;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .concept-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: var(--card-accent, var(--blue-600));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.3s ease;
+      border-radius: 3px 3px 0 0;
+    }
+
+    .concept-card:hover {
+      border-color: var(--blue-200);
+      transform: translateY(-6px);
+      box-shadow: 0 16px 40px rgba(37,99,235,0.10);
+    }
+
+    .concept-card:hover::before { transform: scaleX(1); }
+
+    .card-icon {
+      width: 52px; height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--icon-bg, var(--blue-50));
+      display: flex; align-items: center; justify-content: center;
+      margin-bottom: 1.5rem;
+      font-size: 1.5rem;
+    }
+
+    .card-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      color: var(--slate-400);
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .card-title {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.015em;
+    }
+
+    .card-desc {
+      font-size: 0.9rem;
+      color: var(--slate-600);
+      line-height: 1.65;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-verb {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--blue-600);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .card-tag {
+      display: inline-block;
+      background: var(--blue-50);
+      color: var(--blue-700);
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 100px;
+      margin-bottom: 1rem;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 0.03em;
+    }
+
+    /* ── QUOTE ── */
+    .quote-section {
+      background: var(--blue-600);
+      color: white;
+      padding: 5rem 2rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-section::before {
+      content: '"';
+      position: absolute;
+      top: -2rem; left: 50%;
+      transform: translateX(-50%);
+      font-size: 20rem;
+      font-weight: 900;
+      color: rgba(255,255,255,0.04);
+      line-height: 1;
+      pointer-events: none;
+      font-family: 'Outfit', sans-serif;
+    }
+
+    .quote-text {
+      font-size: clamp(1.4rem, 3vw, 2.2rem);
+      font-weight: 700;
+      line-height: 1.35;
+      max-width: 800px;
+      margin: 0 auto 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .quote-sub {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.65);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* ── PROCESSUS ── */
+    .process-section {
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .process-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .process-step {
+      padding: 2.5rem 2rem;
+      border-right: 1px solid var(--slate-200);
+      position: relative;
+    }
+
+    .process-step:last-child { border-right: none; }
+
+    .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--blue-400);
+      margin-bottom: 1rem;
+      letter-spacing: 0.08em;
+    }
+
+    .step-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 0.5rem;
+    }
+
+    .step-desc {
+      font-size: 0.83rem;
+      color: var(--slate-600);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--navy);
+      color: rgba(255,255,255,0.6);
+      padding: 3rem 2rem;
+    }
+
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: white;
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .footer-info {
+      font-size: 0.8rem;
+      text-align: right;
+      line-height: 1.6;
+    }
+
+    .footer-info strong {
+      color: rgba(255,255,255,0.85);
+    }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .problematique-grid { grid-template-columns: 1fr; }
+      .concepts-grid { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: 1fr; }
+      .process-grid { grid-template-columns: 1fr 1fr; }
+      .nav-links { display: none; }
+      .hero-title { font-size: 2.4rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-badge">WS</div>
+        Web Sémantique
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html" class="active">Accueil</a></li>
+        <li><a href="concepts.html">Concepts</a></li>
+        <li><a href="cas-reels.html">Cas réels</a></li>
+        <li><a href="quiz.html">Quiz & Jeux</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+
+    <div class="hero-content">
+      <div class="hero-label">
+        <span class="hero-label-dot"></span>
+        Architecture de l'information · IIN 2025–2026
+      </div>
+
+      <h1 class="hero-title">
+        Sans structure,<br>
+        une donnée n'est<br>
+        que du <span>bruit</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Métadonnées, ontologies et contrôle de vocabulaire — les trois piliers qui donnent du sens à l'information numérique et permettent aux machines de comprendre le monde.
+      </p>
+
+      <div class="hero-cta-row">
+        <a href="concepts.html" class="btn-primary">
+          Explorer les concepts
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </a>
+        <a href="quiz.html" class="btn-secondary">
+          Tester mes connaissances
+        </a>
+      </div>
+    </div>
+
+    <!-- STATS -->
+    <div class="stats-band">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <span class="stat-number">181 ZB</span>
+          <div class="stat-label">de données créées dans le monde en 2025</div>
+          <div class="stat-source">source · IDC / Statista 2025</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">×3</span>
+          <div class="stat-label">de données produites en 5 ans (2020 → 2025)</div>
+          <div class="stat-source">source · Jedha Data Report 2025</div>
+        </div>
+        <div class="stat-item">
+          <span class="stat-number">463 EB</span>
+          <div class="stat-label">générés chaque jour dans toutes les industries</div>
+          <div class="stat-source">source · MarketsandMarkets 2025</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROBLEMATIQUE -->
+  <section class="section reveal">
+    <div class="problematique-grid">
+      <div>
+        <div class="section-label">Problématique</div>
+        <h2 class="section-title">Comment les machines comprennent-elles le sens ?</h2>
+        <p class="section-desc">
+          L'explosion des données crée un paradoxe : plus on produit d'information, moins elle est trouvable et interprétable par les machines. Un mot-clé ne suffit pas — il faut de la <strong>structure</strong>, de la <strong>relation</strong> et de la <strong>norme</strong>.
+        </p>
+        <p class="section-desc" style="margin-bottom: 0;">
+          C'est précisément le rôle des métadonnées, des ontologies et du contrôle de vocabulaire : transformer des données brutes en information exploitable.
+        </p>
+      </div>
+      <div class="problematique-visual">
+      <div style="font-size:0.78rem; font-weight:600; color:var(--slate-400); margin-bottom:1rem; font-family:'JetBrains Mono',monospace;">
+        <i class="bi bi-x-circle" style="color:var(--slate-400);"></i> Sans structuration
+      </div>
+
+
+        <div class="chaos-data">
+          <span class="data-tag chaos" style="--rot:-2deg">chaussure nike bleu 42</span>
+          <span class="data-tag chaos" style="--rot:1.5deg">Basket NIKE sz42</span>
+          <span class="data-tag chaos" style="--rot:-1deg">nike running blue</span>
+          <span class="data-tag chaos" style="--rot:2deg">pointure quarante-deux</span>
+          <span class="data-tag chaos" style="--rot:-1.5deg">sport shoe</span>
+          <span class="data-tag chaos" style="--rot:0.5deg">NIKE bleu taille 42</span>
+        </div>
+        <div class="chaos-arrow">↓</div>
+        <div style="font-size:0.78rem; font-weight:600; color:#059669; margin-bottom:0.75rem; font-family:'JetBrains Mono',monospace;">
+          <i class="bi bi-check-circle" style="color:#059669;"></i> Avec structuration (métadonnées)
+        </div>
+
+        <div class="structured-data">
+          <span class="json-b">{</span><br>
+          &nbsp;&nbsp;<span class="json-k">"marque"</span>: <span class="json-v">"Nike"</span>,<br>
+          &nbsp;&nbsp;<span class="json-k">"type"</span>: <span class="json-v">"Chaussure de sport"</span>,<br>
+          &nbsp;&nbsp;<span class="json-k">"couleur"</span>: <span class="json-v">"Bleu"</span>,<br>
+          &nbsp;&nbsp;<span class="json-k">"pointure"</span>: <span class="json-v">42</span><br>
+          <span class="json-b">}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 CONCEPTS -->
+  <section style="background:var(--slate-50); border-top:1px solid var(--slate-200); border-bottom:1px solid var(--slate-200);">
+    <div class="section reveal">
+      <div class="section-label">Les trois piliers</div>
+      <h2 class="section-title">Décrire, relier, normaliser</h2>
+      <p class="section-desc">Trois concepts complémentaires qui forment ensemble le socle du Web sémantique.</p>
+
+      <div class="concepts-grid">
+
+        <!-- Métadonnées -->
+        <a href="concepts.html#metadonnees" class="concept-card" style="--card-accent: #2563EB; --icon-bg: #EFF6FF;">
+          <div class="card-icon" style="background:#EFF6FF;">
+            <i class="bi bi-tags-fill" style="color:#2563EB; font-size:1.6rem;"></i>
+          </div>
+
+
+          <div class="card-num">01 / 03</div>
+          <div class="card-tag">Décrire</div>
+          <div class="card-title">Métadonnées</div>
+          <div class="card-desc">
+            Des données qui décrivent d'autres données. Titre, auteur, date, format — le squelette invisible qui rend l'information trouvable et exploitable.
+          </div>
+          <div class="card-verb">
+            Explorer →
+          </div>
+        </a>
+
+        <!-- Ontologies -->
+        <a href="concepts.html#ontologies" class="concept-card" style="--card-accent: #7C3AED; --icon-bg: #F5F3FF;">
+          <div class="card-icon" style="background:#EFF6FF;">
+            <i class="bi bi-share-fill" style="color:#2563EB; font-size:1.6rem;"></i>
+          </div>
+
+          <div class="card-num">02 / 03</div>
+          <div class="card-tag">Relier</div>
+          <div class="card-title">Ontologies</div>
+          <div class="card-desc">
+            Des modèles formels qui capturent les relations entre concepts. "Apple" est-il un fruit ou une entreprise ? L'ontologie tranche.
+          </div>
+          <div class="card-verb">
+            Explorer →
+          </div>
+        </a>
+
+        <!-- Vocabulaire -->
+        <a href="concepts.html#vocabulaire" class="concept-card" style="--card-accent: #059669; --icon-bg: #ECFDF5;">
+          <div class="card-icon" style="background:#EFF6FF;">
+            <i class="bi bi-funnel-fill" style="color:#2563EB; font-size:1.6rem;"></i>
+          </div>
+          <div class="card-num">03 / 03</div>
+          <div class="card-tag">Normaliser</div>
+          <div class="card-title">Vocabulaire contrôlé</div>
+          <div class="card-desc">
+            Voiture, auto, bagnole → un seul terme normalisé. Garantir que tout le monde — humain et machine — parle la même langue.
+          </div>
+          <div class="card-verb">
+            Explorer →
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- QUOTE -->
+  <div class="quote-section reveal">
+    <p class="quote-text">
+      "Les données sont le pétrole du XXIe siècle. Mais sans raffinage — sans structure — elles ne valent rien."
+    </p>
+    <p class="quote-sub">— Clive Humby, mathématicien britannique, 2006</p>
+  </div>
+
+  <!-- PROCESSUS -->
+  <section class="process-section reveal">
+    <div class="section" style="padding-top:3rem; padding-bottom:3rem;">
+      <div class="section-label">Comment ça s'articule</div>
+      <h2 class="section-title" style="margin-bottom:2.5rem;">Du chaos à la connaissance</h2>
+    </div>
+    <div class="process-grid">
+      <div class="process-step">
+        <div class="step-num">ÉTAPE 01</div>
+        <div class="step-title">Données brutes</div>
+        <div class="step-desc">Des fichiers, des textes, des images — sans contexte ni structure. Incompréhensibles pour une machine.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">ÉTAPE 02</div>
+        <div class="step-title">Métadonnées</div>
+        <div class="step-desc">On décrit chaque ressource : qui, quoi, quand, où. La donnée devient identifiable et trouvable.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">ÉTAPE 03</div>
+        <div class="step-title">Ontologies</div>
+        <div class="step-desc">On modélise les relations entre concepts. La donnée s'inscrit dans un réseau de sens compréhensible.</div>
+      </div>
+      <div class="process-step">
+        <div class="step-num">ÉTAPE 04</div>
+        <div class="step-title">Connaissance exploitable</div>
+        <div class="step-desc">Moteurs de recherche intelligents, assistants vocaux, IA — ils exploitent cette structure pour répondre avec précision.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <div class="nav-logo-badge">WS</div>
+        Web Sémantique
+      </div>
+      <div class="footer-info">
+        <strong>Architecture de l'information</strong><br>
+        Ingénierie de l'Information Numérique · 2025–2026
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Scroll reveal
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    reveals.forEach(el => observer.observe(el));
+
+    // Nav active link
+    document.querySelectorAll('.nav-links a').forEach(link => {
+      link.addEventListener('click', function() {
+        document.querySelectorAll('.nav-links a').forEach(l => l.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

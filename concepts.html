@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Les Concepts — Web Sémantique</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --blue-50:  #EFF6FF;
+      --blue-100: #DBEAFE;
+      --blue-200: #BFDBFE;
+      --blue-400: #60A5FA;
+      --blue-600: #2563EB;
+      --blue-700: #1D4ED8;
+      --blue-800: #1E40AF;
+      --blue-900: #1E3A8A;
+      --navy:     #0F172A;
+      --slate-50: #F8FAFC;
+      --slate-100:#F1F5F9;
+      --slate-200:#E2E8F0;
+      --slate-400:#94A3B8;
+      --slate-600:#475569;
+      --white:    #FFFFFF;
+      --green-50: #ECFDF5;
+      --green-500:#10B981;
+      --green-600:#059669;
+      --purple-50:#F5F3FF;
+      --purple-600:#7C3AED;
+      --amber-50: #FFFBEB;
+      --amber-500:#F59E0B;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Outfit', sans-serif; background: var(--white); color: var(--navy); overflow-x: hidden; line-height: 1.6; }
+
+    /* NAV */
+    nav { position: fixed; top:0; left:0; right:0; z-index:100; background:rgba(255,255,255,0.92); backdrop-filter:blur(16px); border-bottom:1px solid var(--slate-200); height:64px; display:flex; align-items:center; }
+    .nav-inner { max-width:1100px; margin:0 auto; padding:0 2rem; width:100%; display:flex; align-items:center; justify-content:space-between; }
+    .nav-logo { display:flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; font-size:1.05rem; color:var(--navy); }
+    .nav-logo-badge { width:34px; height:34px; background:var(--blue-600); border-radius:9px; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:0.7rem; font-weight:700; color:white; }
+    .nav-links { display:flex; gap:2rem; list-style:none; }
+    .nav-links a { text-decoration:none; font-size:0.9rem; font-weight:500; color:var(--slate-600); position:relative; padding-bottom:3px; transition:color 0.2s; }
+    .nav-links a::after { content:''; position:absolute; bottom:0; left:0; width:0; height:2px; background:var(--blue-600); transition:width 0.25s ease; border-radius:2px; }
+    .nav-links a:hover { color:var(--blue-600); }
+    .nav-links a:hover::after, .nav-links a.active::after { width:100%; }
+    .nav-links a.active { color:var(--blue-600); }
+
+    /* PAGE HEADER */
+    .page-header { padding: 7rem 2rem 4rem; background: linear-gradient(180deg, var(--blue-50) 0%, var(--white) 100%); border-bottom: 1px solid var(--slate-200); }
+    .page-header-inner { max-width: 1100px; margin: 0 auto; }
+    .breadcrumb { font-family:'JetBrains Mono',monospace; font-size:0.72rem; color:var(--slate-400); margin-bottom:1rem; }
+    .breadcrumb a { color:var(--blue-600); text-decoration:none; }
+    .page-title { font-size: clamp(2.2rem, 5vw, 3.5rem); font-weight:800; letter-spacing:-0.03em; color:var(--navy); margin-bottom:1rem; }
+    .page-subtitle { font-size:1.1rem; color:var(--slate-600); max-width:580px; line-height:1.7; }
+
+    /* NAV TABS */
+    .concepts-nav { position: sticky; top:64px; z-index:50; background:rgba(255,255,255,0.95); backdrop-filter:blur(12px); border-bottom:1px solid var(--slate-200); }
+    .concepts-nav-inner { max-width:1100px; margin:0 auto; padding:0 2rem; display:flex; gap:0; }
+    .tab-btn { padding:1rem 1.5rem; font-size:0.88rem; font-weight:600; color:var(--slate-600); border:none; background:transparent; cursor:pointer; border-bottom:2px solid transparent; transition:all 0.2s; white-space:nowrap; }
+    .tab-btn:hover { color:var(--blue-600); }
+    .tab-btn.active { color:var(--blue-600); border-bottom-color:var(--blue-600); }
+
+    /* SECTIONS */
+    .concept-section { max-width:1100px; margin:0 auto; padding:5rem 2rem; border-bottom:1px solid var(--slate-100); }
+    .concept-section:last-child { border-bottom:none; }
+
+    .section-label { font-family:'JetBrains Mono',monospace; font-size:0.72rem; font-weight:500; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:0.75rem; display:flex; align-items:center; gap:8px; }
+    .section-label::before { content:''; width:24px; height:2px; border-radius:2px; }
+
+    .meta-label { color:var(--blue-600); } .meta-label::before { background:var(--blue-600); }
+    .onto-label { color:var(--purple-600); } .onto-label::before { background:var(--purple-600); }
+    .vocab-label { color:var(--green-600); } .vocab-label::before { background:var(--green-600); }
+
+    .section-title { font-size:clamp(1.8rem, 3.5vw, 2.6rem); font-weight:800; letter-spacing:-0.025em; color:var(--navy); margin-bottom:1rem; }
+    .section-desc { font-size:1rem; color:var(--slate-600); line-height:1.75; max-width:640px; margin-bottom:2.5rem; }
+
+    .two-col { display:grid; grid-template-columns:1fr 1fr; gap:3rem; align-items:start; margin-bottom:2.5rem; }
+    .three-col { display:grid; grid-template-columns:repeat(3,1fr); gap:1.25rem; margin-bottom:2rem; }
+
+    /* CARDS */
+    .info-card { background:var(--slate-50); border:1.5px solid var(--slate-200); border-radius:16px; padding:1.5rem; }
+    .info-card-title { font-size:0.88rem; font-weight:700; color:var(--navy); margin-bottom:0.5rem; display:flex; align-items:center; gap:8px; }
+    .info-card-desc { font-size:0.83rem; color:var(--slate-600); line-height:1.6; }
+
+    .type-badge { display:inline-block; padding:3px 10px; border-radius:100px; font-size:0.72rem; font-weight:600; font-family:'JetBrains Mono',monospace; }
+
+    /* JSON EDITOR */
+    .json-editor { background:var(--navy); border-radius:16px; padding:1.75rem; font-family:'JetBrains Mono',monospace; font-size:0.82rem; line-height:1.9; position:relative; overflow:hidden; }
+    .json-editor::before { content:'JSON · Dublin Core'; position:absolute; top:0; left:0; right:0; padding:8px 1.75rem; background:rgba(255,255,255,0.05); font-size:0.7rem; color:rgba(255,255,255,0.4); border-bottom:1px solid rgba(255,255,255,0.08); }
+    .json-editor .content { margin-top:2.5rem; }
+    .jk { color:#60A5FA; }
+    .jv { color:#34D399; }
+    .jb { color:rgba(255,255,255,0.35); }
+    .jn { color:#F59E0B; }
+    .editable-val { color:#34D399; cursor:pointer; border-bottom:1px dashed rgba(52,211,153,0.4); transition:background 0.15s; padding:0 2px; border-radius:2px; }
+    .editable-val:hover { background:rgba(52,211,153,0.1); }
+    .json-hint { font-size:0.72rem; color:var(--slate-400); margin-top:1rem; font-family:'JetBrains Mono',monospace; }
+
+    /* TYPES TABS */
+    .types-section { margin-top:2rem; }
+    .types-tabs { display:flex; gap:0.5rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+    .type-tab { padding:7px 18px; border-radius:100px; font-size:0.82rem; font-weight:600; border:1.5px solid var(--slate-200); background:transparent; cursor:pointer; color:var(--slate-600); transition:all 0.2s; }
+    .type-tab:hover { border-color:var(--blue-200); color:var(--blue-700); }
+    .type-tab.active { background:var(--blue-600); color:white; border-color:var(--blue-600); }
+    .type-content { background:var(--slate-50); border:1.5px solid var(--slate-200); border-radius:16px; padding:1.75rem; min-height:120px; }
+    .type-content-title { font-weight:700; color:var(--navy); font-size:1rem; margin-bottom:0.5rem; }
+    .type-content-desc { font-size:0.88rem; color:var(--slate-600); line-height:1.65; margin-bottom:1rem; }
+    .type-examples { display:flex; flex-wrap:wrap; gap:6px; }
+    .type-ex { font-family:'JetBrains Mono',monospace; font-size:0.72rem; background:var(--white); border:1px solid var(--slate-200); padding:4px 10px; border-radius:6px; color:var(--slate-600); }
+
+    /* ALERT BOX */
+    .alert-box { border-radius:14px; padding:1.25rem 1.5rem; display:flex; gap:1rem; align-items:flex-start; margin-top:2rem; }
+    .alert-amber { background:var(--amber-50); border:1.5px solid #FCD34D; }
+    .alert-icon { font-size:1.2rem; flex-shrink:0; margin-top:2px; }
+    .alert-title { font-weight:700; font-size:0.9rem; color:#92400E; margin-bottom:4px; }
+    .alert-desc { font-size:0.85rem; color:#78350F; line-height:1.6; }
+    .alert-desc strong { color:#451A03; }
+
+    /* STANDARDS */
+    .standards-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.5rem; }
+    .standard-card { background:var(--white); border:1.5px solid var(--slate-200); border-radius:14px; padding:1.25rem; transition:all 0.2s; }
+    .standard-card:hover { border-color:var(--blue-200); transform:translateY(-3px); box-shadow:0 8px 24px rgba(37,99,235,0.08); }
+    .standard-name { font-family:'JetBrains Mono',monospace; font-size:0.88rem; font-weight:700; color:var(--blue-600); margin-bottom:4px; }
+    .standard-full { font-size:0.78rem; font-weight:600; color:var(--navy); margin-bottom:6px; }
+    .standard-desc { font-size:0.78rem; color:var(--slate-600); line-height:1.5; }
+
+    /* ONTOLOGY GRAPH */
+    .graph-container { background:var(--slate-50); border:1.5px solid var(--slate-200); border-radius:20px; padding:1.5rem; position:relative; }
+    #onto-svg { width:100%; height:320px; }
+    .graph-tooltip { position:absolute; background:var(--navy); color:white; padding:8px 14px; border-radius:10px; font-size:0.78rem; font-family:'JetBrains Mono',monospace; pointer-events:none; opacity:0; transition:opacity 0.2s; white-space:nowrap; z-index:10; }
+    .graph-hint { font-size:0.75rem; color:var(--slate-400); text-align:center; margin-top:0.75rem; font-family:'JetBrains Mono',monospace; }
+
+    /* COMPONENTS */
+    .components-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:1rem; }
+    .comp-card { background:var(--white); border:1.5px solid var(--slate-200); border-radius:14px; padding:1.25rem 1.5rem; display:flex; gap:12px; align-items:flex-start; transition:all 0.2s; }
+    .comp-card:hover { border-color:var(--purple-600); box-shadow:0 4px 16px rgba(124,58,237,0.08); }
+    .comp-icon { width:36px; height:36px; border-radius:9px; background:var(--purple-50); display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; }
+    .comp-title { font-weight:700; font-size:0.9rem; color:var(--navy); margin-bottom:3px; }
+    .comp-desc { font-size:0.8rem; color:var(--slate-600); line-height:1.5; }
+
+    /* LANGUAGES */
+    .lang-timeline { display:flex; flex-direction:column; gap:0; margin-top:1.5rem; }
+    .lang-step { display:flex; gap:1.5rem; align-items:flex-start; padding-bottom:1.5rem; position:relative; }
+    .lang-step:not(:last-child)::before { content:''; position:absolute; left:19px; top:38px; bottom:0; width:2px; background:var(--slate-200); }
+    .lang-dot { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-family:'JetBrains Mono',monospace; font-size:0.7rem; font-weight:700; flex-shrink:0; border:2px solid; }
+    .lang-dot.rdf { background:var(--blue-50); color:var(--blue-700); border-color:var(--blue-200); }
+    .lang-dot.owl { background:var(--purple-50); color:var(--purple-600); border-color:#DDD6FE; }
+    .lang-dot.sparql { background:var(--green-50); color:var(--green-600); border-color:#A7F3D0; }
+    .lang-info { padding-top:8px; }
+    .lang-name { font-weight:700; font-size:0.95rem; color:var(--navy); margin-bottom:3px; }
+    .lang-desc { font-size:0.83rem; color:var(--slate-600); line-height:1.55; }
+    .lang-example { font-family:'JetBrains Mono',monospace; font-size:0.72rem; background:var(--slate-50); border:1px solid var(--slate-200); padding:8px 12px; border-radius:8px; margin-top:8px; color:var(--slate-600); }
+
+    /* VOCAB */
+    .vocab-types { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; }
+    .vocab-type-card { border:1.5px solid var(--slate-200); border-radius:16px; padding:1.5rem; transition:all 0.2s; cursor:pointer; }
+    .vocab-type-card:hover, .vocab-type-card.active { border-color:var(--green-500); background:var(--green-50); }
+    .vocab-type-icon { font-size:1.5rem; margin-bottom:0.75rem; }
+    .vocab-type-name { font-weight:700; font-size:0.95rem; color:var(--navy); margin-bottom:0.4rem; }
+    .vocab-type-desc { font-size:0.8rem; color:var(--slate-600); line-height:1.5; }
+    .vocab-complexity { display:flex; gap:4px; margin-top:0.75rem; }
+    .dot-filled { width:8px; height:8px; border-radius:50%; background:var(--green-500); }
+    .dot-empty { width:8px; height:8px; border-radius:50%; background:var(--slate-200); }
+
+    /* VOCAB SEARCH */
+    .vocab-search-box { background:var(--slate-50); border:1.5px solid var(--slate-200); border-radius:20px; padding:2rem; margin-top:2rem; }
+    .search-title { font-weight:700; font-size:1rem; color:var(--navy); margin-bottom:0.5rem; }
+    .search-subtitle { font-size:0.83rem; color:var(--slate-600); margin-bottom:1.25rem; }
+    .search-input-wrap { position:relative; margin-bottom:1rem; }
+    .search-input { width:100%; padding:14px 20px; border:1.5px solid var(--slate-200); border-radius:12px; font-size:1rem; font-family:'Outfit',sans-serif; background:var(--white); color:var(--navy); outline:none; transition:border-color 0.2s; }
+    .search-input:focus { border-color:var(--blue-400); box-shadow:0 0 0 3px rgba(37,99,235,0.08); }
+    .search-input::placeholder { color:var(--slate-400); }
+    .vocab-result { display:none; background:var(--white); border:1.5px solid var(--green-500); border-radius:12px; padding:1rem 1.25rem; }
+    .vocab-result.show { display:block; animation:fadeUp 0.3s ease; }
+    .vocab-result-label { font-size:0.75rem; color:var(--slate-400); font-family:'JetBrains Mono',monospace; margin-bottom:4px; }
+    .vocab-result-term { font-size:1.3rem; font-weight:800; color:var(--green-600); margin-bottom:4px; letter-spacing:-0.01em; }
+    .vocab-result-source { font-size:0.72rem; color:var(--slate-400); font-family:'JetBrains Mono',monospace; }
+    .vocab-suggestions { display:flex; flex-wrap:wrap; gap:6px; margin-top:1rem; }
+    .vocab-sug { font-family:'JetBrains Mono',monospace; font-size:0.72rem; background:var(--white); border:1px solid var(--slate-200); padding:5px 12px; border-radius:8px; color:var(--slate-600); cursor:pointer; transition:all 0.15s; }
+    .vocab-sug:hover { border-color:var(--green-500); color:var(--green-600); background:var(--green-50); }
+
+    /* ANIMATIONS */
+    @keyframes fadeUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+    .reveal { opacity:0; transform:translateY(28px); transition:opacity 0.6s ease, transform 0.6s ease; }
+    .reveal.visible { opacity:1; transform:translateY(0); }
+
+    /* FOOTER */
+    footer { background:var(--navy); color:rgba(255,255,255,0.6); padding:3rem 2rem; }
+    .footer-inner { max-width:1100px; margin:0 auto; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem; }
+    .footer-logo { display:flex; align-items:center; gap:10px; color:white; font-weight:700; font-size:0.95rem; }
+    .footer-info { font-size:0.8rem; text-align:right; line-height:1.6; }
+    .footer-info strong { color:rgba(255,255,255,0.85); }
+
+    /* NAV PREV/NEXT */
+    .page-nav { max-width:1100px; margin:0 auto; padding:3rem 2rem; display:flex; justify-content:space-between; gap:1rem; }
+    .page-nav-btn { display:inline-flex; align-items:center; gap:8px; padding:12px 24px; border-radius:100px; font-weight:600; font-size:0.9rem; text-decoration:none; border:1.5px solid var(--slate-200); color:var(--slate-600); transition:all 0.2s; }
+    .page-nav-btn:hover { border-color:var(--blue-200); color:var(--blue-700); background:var(--blue-50); }
+    .page-nav-btn.next { background:var(--blue-600); color:white; border-color:var(--blue-600); }
+    .page-nav-btn.next:hover { background:var(--blue-700); }
+
+    @media (max-width:768px) {
+      .two-col, .three-col, .components-grid, .standards-grid, .vocab-types { grid-template-columns:1fr; }
+      .nav-links { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <a href="index.html" class="nav-logo">
+        <div class="nav-logo-badge">WS</div>
+        Web Sémantique
+      </a>
+      <ul class="nav-links">
+        <li><a href="index.html">Accueil</a></li>
+        <li><a href="concepts.html" class="active">Concepts</a></li>
+        <li><a href="cas-reels.html">Cas réels</a></li>
+        <li><a href="quiz.html">Quiz & Jeux</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div class="page-header-inner">
+      <div class="breadcrumb"><a href="index.html">Accueil</a> / Concepts</div>
+      <h1 class="page-title">Les Concepts</h1>
+      <p class="page-subtitle">Trois piliers fondamentaux du Web sémantique — explorez-les en profondeur et interagissez avec les exemples.</p>
+    </div>
+  </div>
+
+  <!-- TABS NAVIGATION -->
+  <div class="concepts-nav">
+    <div class="concepts-nav-inner">
+      <button class="tab-btn active" onclick="scrollToSection(this, 'metadonnees')"><i class="bi bi-tags-fill"></i> Métadonnées</button>
+      <button class="tab-btn" onclick="scrollToSection(this, 'ontologies')"><i class="bi bi-share-fill"></i> Ontologies</button>
+      <button class="tab-btn" onclick="scrollToSection(this, 'vocabulaire')"><i class="bi bi-funnel-fill"></i> Vocabulaire contrôlé</button>
+
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 1 : MÉTADONNÉES
+  ═══════════════════════════════════════ -->
+  <section class="concept-section reveal" id="metadonnees">
+    <div class="section-label meta-label">01 / 03 — Décrire</div>
+    <h2 class="section-title">Métadonnées</h2>
+    <p class="section-desc">
+      Les métadonnées sont des <strong>données qui décrivent d'autres données</strong>. Quand vous publiez une photo Instagram, la photo est la donnée — la date, le lieu, l'appareil, les dimensions : ce sont ses métadonnées. Invisibles pour l'utilisateur, indispensables pour la machine.
+    </p>
+
+    <div class="two-col">
+      <!-- JSON interactif -->
+      <div>
+        <div style="font-size:0.88rem; font-weight:600; color:var(--navy); margin-bottom:1rem;">
+          <i class="bi bi-pencil-square" style="color:var(--blue-600);"></i> Exemple interactif — cliquez sur les valeurs vertes pour les modifier
+        </div>
+        <div class="json-editor">
+          <div class="content" id="json-display">
+            <span class="jb">{</span><br>
+            &nbsp;&nbsp;<span class="jk">"title"</span><span class="jb">: </span><span class="editable-val" data-key="title" onclick="editJson(this)">"Architecture de l'information"</span><span class="jb">,</span><br>
+            &nbsp;&nbsp;<span class="jk">"author"</span><span class="jb">: </span><span class="editable-val" data-key="author" onclick="editJson(this)">"Sarah & Fatima"</span><span class="jb">,</span><br>
+            &nbsp;&nbsp;<span class="jk">"date"</span><span class="jb">: </span><span class="editable-val" data-key="date" onclick="editJson(this)">"2026-01-15"</span><span class="jb">,</span><br>
+            &nbsp;&nbsp;<span class="jk">"format"</span><span class="jb">: </span><span class="editable-val" data-key="format" onclick="editJson(this)">"text/html"</span><span class="jb">,</span><br>
+            &nbsp;&nbsp;<span class="jk">"language"</span><span class="jb">: </span><span class="editable-val" data-key="language" onclick="editJson(this)">"fr"</span><span class="jb">,</span><br>
+            &nbsp;&nbsp;<span class="jk">"keywords"</span><span class="jb">: [</span><span class="editable-val" data-key="keywords" onclick="editJson(this)">"IA", "web sémantique"</span><span class="jb">]</span><br>
+            <span class="jb">}</span>
+          </div>
+        </div>
+        <p class="json-hint">↑ Basé sur le standard Dublin Core (DC)</p>
+      </div>
+
+      <!-- Types -->
+      <div>
+        <div style="font-size:0.88rem; font-weight:600; color:var(--navy); margin-bottom:1rem;">
+        <i class="bi bi-tags" style="color:var(--blue-600);"></i> Les 3 types de métadonnées
+      </div>
+        <div class="types-tabs">
+          <button class="type-tab active" onclick="showType('descriptive')">Descriptives</button>
+          <button class="type-tab" onclick="showType('structurelle')">Structurelles</button>
+          <button class="type-tab" onclick="showType('administrative')">Administratives</button>
+        </div>
+        <div class="type-content" id="type-content">
+          <div class="type-content-title">Métadonnées descriptives</div>
+          <div class="type-content-desc">Décrivent le <strong>contenu intellectuel</strong> de la ressource pour faciliter la recherche et la découverte. Ce sont les plus visibles pour l'utilisateur final.</div>
+          <div class="type-examples">
+            <span class="type-ex">title</span>
+            <span class="type-ex">author</span>
+            <span class="type-ex">subject</span>
+            <span class="type-ex">description</span>
+            <span class="type-ex">keywords</span>
+            <span class="type-ex">language</span>
+          </div>
+        </div>
+
+        <!-- Standards -->
+        <div style="margin-top:1.5rem;">
+          <div style="font-size:0.88rem; font-weight:600; color:var(--navy); margin-bottom:0.75rem;">📐 Standards & vocabulaires</div>
+          <div class="standards-grid">
+            <div class="standard-card">
+              <div class="standard-name">Dublin Core</div>
+              <div class="standard-full">DC Metadata Element Set</div>
+              <div class="standard-desc">15 éléments universels pour décrire toute ressource numérique.</div>
+            </div>
+            <div class="standard-card">
+              <div class="standard-name">Schema.org</div>
+              <div class="standard-full">Vocabulaire structuré</div>
+              <div class="standard-desc">Utilisé par Google, Bing, Yahoo pour comprendre les pages web.</div>
+            </div>
+            <div class="standard-card">
+              <div class="standard-name">OpenGraph</div>
+              <div class="standard-full">Meta Protocol (Facebook)</div>
+              <div class="standard-desc">Contrôle l'aperçu des liens partagés sur les réseaux sociaux.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Alerte ambiguïté -->
+    <div class="alert-box alert-amber">
+      <div class="alert-icon"><i class="bi bi-exclamation-triangle-fill" style="color:#F59E0B;"></i></div>
+
+      <div>
+        <div class="alert-title">Limite : l'ambiguïté sémantique</div>
+        <div class="alert-desc">
+          Le mot <strong>"Apple"</strong> désigne-t-il un fruit ou une entreprise technologique ? Les métadonnées décrivent — elles ne comprennent pas. Pour lever l'ambiguïté et modéliser le sens, il faut passer aux <strong>ontologies</strong>.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 2 : ONTOLOGIES
+  ═══════════════════════════════════════ -->
+  <section class="concept-section reveal" id="ontologies" style="background:var(--slate-50);">
+    <div class="section-label onto-label">02 / 03 — Relier</div>
+    <h2 class="section-title">Ontologies</h2>
+    <p class="section-desc">
+      Une ontologie est une <strong>représentation formelle des connaissances</strong> d'un domaine. Elle définit des concepts, leurs propriétés, et surtout les <strong>relations</strong> entre eux — permettant aux machines de raisonner et d'inférer du sens.
+    </p>
+
+    <div class="two-col" style="margin-bottom:3rem;">
+      <!-- Composants -->
+      <div>
+        <div style="font-size:0.88rem; font-weight:600; color:var(--navy); margin-bottom:1rem;">
+          <i class="bi bi-puzzle-fill" style="color:var(--purple-600);"></i> Les composants d'une ontologie
+        </div>
+        <div class="components-grid">
+          <div class="comp-card">
+            <div class="comp-icon"><i class="bi bi-pentagon-fill" style="color:var(--purple-600);"></i></div>
+            <div>
+              <div class="comp-title">Classes</div>
+              <div class="comp-desc">Concepts généraux : Animal, Fruit, Entreprise, Personne.</div>
+            </div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-icon"><i class="bi bi-link-45deg" style="color:var(--purple-600);"></i></div>
+
+            <div>
+              <div class="comp-title">Relations</div>
+              <div class="comp-desc">Liens entre classes : est-un, a-pour-propriété, appartient-à.</div>
+            </div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-icon"><i class="bi bi-pin-map-fill" style="color:var(--purple-600);"></i></div>
+
+            <div>
+              <div class="comp-title">Instances</div>
+              <div class="comp-desc">Individus concrets : "🍎 Apple (fruit)" est une instance de Fruit.</div>
+            </div>
+          </div>
+          <div class="comp-card">
+            <div class="comp-icon"><i class="bi bi-rulers" style="color:var(--purple-600);"></i></div>
+
+            <div>
+              <div class="comp-title">Axiomes</div>
+              <div class="comp-desc">Règles et contraintes logiques : "tout Mammifère est un Animal".</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Graphe interactif -->
+      <div>
+        <div style="font-size:0.88rem; font-weight:600; color:var(--navy); margin-bottom:1rem;">🕸️ Graphe interactif — survolez les nœuds</div>
+        <div class="graph-container">
+          <div class="graph-tooltip" id="graph-tooltip"></div>
+          <svg id="onto-svg" viewBox="0 0 440 300"></svg>
+          <div class="graph-hint">Survol → détails du concept · Cliquer → mettre en évidence</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Langages -->
+    <div>
+      <div style="font-size:0.88rem; font-weight:600; color:var(--navy); margin-bottom:0.5rem;">⚙️ Les langages du Web sémantique</div>
+      <p style="font-size:0.83rem; color:var(--slate-600); margin-bottom:1.25rem;">Une progression logique du plus simple au plus expressif :</p>
+      <div class="lang-timeline">
+        <div class="lang-step">
+          <div class="lang-dot rdf">RDF</div>
+          <div class="lang-info">
+            <div class="lang-name">Resource Description Framework</div>
+            <div class="lang-desc">Le langage de base pour décrire des ressources sous forme de triplets : <strong>Sujet — Prédicat — Objet</strong>. Comme une phrase simple.</div>
+            <div class="lang-example">
+              &lt;Apple_Inc&gt; rdf:type &lt;Company&gt;<br>
+              &lt;Apple_Inc&gt; schema:founder &lt;Steve_Jobs&gt;
+            </div>
+          </div>
+        </div>
+        <div class="lang-step">
+          <div class="lang-dot owl">OWL</div>
+          <div class="lang-info">
+            <div class="lang-name">Web Ontology Language</div>
+            <div class="lang-desc">Extension de RDF avec une logique plus riche : classes, sous-classes, propriétés, contraintes et inférences automatiques.</div>
+            <div class="lang-example">
+              owl:Class → Mammifère<br>
+              rdfs:subClassOf → Animal<br>
+              owl:equivalentClass → ...
+            </div>
+          </div>
+        </div>
+        <div class="lang-step">
+          <div class="lang-dot sparql">SPARQL</div>
+          <div class="lang-info">
+            <div class="lang-name">SPARQL Protocol and RDF Query Language</div>
+            <div class="lang-desc">Le langage de requête des graphes RDF — l'équivalent du SQL pour les ontologies. Interroger Wikidata en SPARQL.</div>
+            <div class="lang-example">
+              SELECT ?capital WHERE {<br>
+              &nbsp;&nbsp;?country a schema:Country ;<br>
+              &nbsp;&nbsp;schema:capital ?capital . }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Exemples réels -->
+    <div style="margin-top:3rem;">
+      <div style="font-size:0.88rem; font-weight:600; color:var(--navy); margin-bottom:1rem;">
+        <i class="bi bi-globe2" style="color:var(--purple-600);"></i> Dans la vraie vie
+      </div>
+      <div class="three-col">
+        <div class="info-card">
+          <div class="info-card-title"><i class="bi bi-search"></i> Google Knowledge Graph</div>
+          <div class="info-card-desc">Quand vous tapez "Paris", Google sait que c'est une ville, capitale de France, sur la Seine — grâce à une ontologie géographique.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title"><i class="bi bi-database"></i> Wikidata</div>
+          <div class="info-card-desc">Base de connaissances structurée de Wikimedia : 100M+ éléments reliés par des propriétés ontologiques, librement réutilisables.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title"><i class="bi bi-robot"></i> IA & LLMs</div>
+          <div class="info-card-desc">Les modèles de langage s'appuient sur des graphes de connaissances pour raisonner avec cohérence et éviter les hallucinations.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════════════════════
+       SECTION 3 : VOCABULAIRE CONTRÔLÉ
+  ═══════════════════════════════════════ -->
+  <section class="concept-section reveal" id="vocabulaire">
+    <div class="section-label vocab-label">03 / 03 — Normaliser</div>
+    <h2 class="section-title">Contrôle de vocabulaire</h2>
+    <p class="section-desc">
+      Voiture, auto, bagnole, véhicule — quatre mots, un seul concept. Un vocabulaire contrôlé est une <strong>liste normalisée de termes autorisés</strong> qui garantit que tout le monde, humain et machine, utilise le même mot pour désigner la même chose.
+    </p>
+
+    <!-- 3 types -->
+    <div class="vocab-types">
+      <div class="vocab-type-card" onclick="selectVocabType(this, 0)">
+        <div class="vocab-type-icon"><i class="bi bi-list-check" style="color:var(--green-600); font-size:1.5rem;"></i></div>
+
+        <div class="vocab-type-name">Liste contrôlée</div>
+        <div class="vocab-type-desc">Ensemble fini de termes autorisés. Simple et rigide — idéal pour les catégories.</div>
+        <div class="vocab-complexity">
+          <div class="dot-filled"></div>
+          <div class="dot-empty"></div>
+          <div class="dot-empty"></div>
+          <span style="font-size:0.7rem; color:var(--slate-400); margin-left:4px; font-family:'JetBrains Mono',monospace;">Complexité faible</span>
+        </div>
+      </div>
+      <div class="vocab-type-card" onclick="selectVocabType(this, 1)">
+        <div class="vocab-type-icon"><i class="bi bi-diagram-2-fill" style="color:var(--green-600); font-size:1.5rem;"></i></div>
+
+        <div class="vocab-type-name">Taxonomie</div>
+        <div class="vocab-type-desc">Hiérarchie de termes : du général au particulier. Animal → Mammifère → Chien.</div>
+        <div class="vocab-complexity">
+          <div class="dot-filled"></div>
+          <div class="dot-filled"></div>
+          <div class="dot-empty"></div>
+          <span style="font-size:0.7rem; color:var(--slate-400); margin-left:4px; font-family:'JetBrains Mono',monospace;">Complexité moyenne</span>
+        </div>
+      </div>
+      <div class="vocab-type-card" onclick="selectVocabType(this, 2)">
+        <div class="vocab-type-icon"><i class="bi bi-arrow-repeat" style="color:var(--green-600); font-size:1.5rem;"></i></div>
+        <div class="vocab-type-name">Thésaurus</div>
+        <div class="vocab-type-desc">Relations entre termes : synonymes, antonymes, termes associés. Le plus expressif.</div>
+        <div class="vocab-complexity">
+          <div class="dot-filled"></div>
+          <div class="dot-filled"></div>
+          <div class="dot-filled"></div>
+          <span style="font-size:0.7rem; color:var(--slate-400); margin-left:4px; font-family:'JetBrains Mono',monospace;">Complexité haute</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Simulateur vocab -->
+    <div class="vocab-search-box">
+      <div class="search-title">
+        <i class="bi bi-search" style="color:var(--green-600);"></i> Simulateur de vocabulaire contrôlé
+      </div>
+      <div class="search-subtitle">Tapez un mot ou cliquez sur une suggestion — le système le mappe vers son terme normalisé.</div>
+      <div class="search-input-wrap">
+        <input class="search-input" id="vocab-input" type="text" placeholder="Ex : voiture, céphalée, ordi, dog…" oninput="searchVocab(this.value)" />
+      </div>
+      <div class="vocab-result" id="vocab-result">
+        <div class="vocab-result-label">TERME NORMALISÉ</div>
+        <div class="vocab-result-term" id="vocab-term"></div>
+        <div class="vocab-result-source" id="vocab-source"></div>
+      </div>
+      <div class="vocab-suggestions">
+        <span class="vocab-sug" onclick="fillVocab('voiture')">voiture</span>
+        <span class="vocab-sug" onclick="fillVocab('auto')">auto</span>
+        <span class="vocab-sug" onclick="fillVocab('bagnole')">bagnole</span>
+        <span class="vocab-sug" onclick="fillVocab('céphalée')">céphalée</span>
+        <span class="vocab-sug" onclick="fillVocab('mal de tête')">mal de tête</span>
+        <span class="vocab-sug" onclick="fillVocab('ordi')">ordi</span>
+        <span class="vocab-sug" onclick="fillVocab('chien')">chien</span>
+        <span class="vocab-sug" onclick="fillVocab('dog')">dog</span>
+        <span class="vocab-sug" onclick="fillVocab('apple')">apple</span>
+        <span class="vocab-sug" onclick="fillVocab('film')">film</span>
+        <span class="vocab-sug" onclick="fillVocab('migraine')">migraine</span>
+      </div>
+    </div>
+
+    <!-- Exemples réels vocab -->
+    <div style="margin-top:3rem;">
+      <div style="font-size:0.88rem; font-weight:600; color:var(--navy); margin-bottom:1rem;">
+        <i class="bi bi-globe2" style="color:var(--green-600);"></i> Standards réels
+      </div>
+      <div class="three-col">
+        <div class="info-card">
+          <div class="info-card-title"><i class="bi bi-hospital"></i> SNOMED CT</div>
+          <div class="info-card-desc">Vocabulaire médical international : garantit que "céphalée", "mal de tête" et "headache" pointent vers le même concept clinique.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title"><i class="bi bi-book"></i> RAMEAU</div>
+          <div class="info-card-desc">Répertoire d'Autorité-Matière Encyclopédique Alphabétique Unifié — utilisé par les bibliothèques françaises pour indexer les documents.</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title"><i class="bi bi-globe"></i> LCSH</div>
+          <div class="info-card-desc">Library of Congress Subject Headings — thésaurus anglophone de référence pour les bibliothèques mondiales depuis 1898.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NAV PREV / NEXT -->
+  <div class="page-nav">
+    <a href="index.html" class="page-nav-btn">← Accueil</a>
+    <a href="cas-reels.html" class="page-nav-btn next">Cas réels →</a>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <div class="nav-logo-badge">WS</div>
+        Web Sémantique
+      </div>
+      <div class="footer-info">
+        <strong>Architecture de l'information</strong><br>
+        Ingénierie de l'Information Numérique · 2025–2026
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // ── SCROLL REVEAL
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('visible'); observer.unobserve(e.target); } });
+    }, { threshold: 0.08 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    // ── TAB SCROLL
+    function scrollToSection(btn, id) {
+      document.getElementById(id).scrollIntoView({ behavior:'smooth', block:'start' });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // ── JSON EDITOR
+    function editJson(el) {
+      const cur = el.textContent.replace(/^"|"$/g, '');
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.value = cur;
+      input.style.cssText = 'background:transparent;border:none;border-bottom:1px solid #34D399;color:#34D399;font-family:inherit;font-size:inherit;outline:none;width:' + Math.max(120, cur.length * 8) + 'px';
+      el.replaceWith(input);
+      input.focus();
+      const done = () => {
+        const span = document.createElement('span');
+        span.className = 'editable-val';
+        span.onclick = function(){ editJson(this); };
+        span.textContent = '"' + input.value + '"';
+        input.replaceWith(span);
+      };
+      input.addEventListener('blur', done);
+      input.addEventListener('keydown', e => { if(e.key === 'Enter') input.blur(); });
+    }
+
+    // ── TYPE TABS
+    const typeData = {
+      descriptive: {
+        title: 'Métadonnées descriptives',
+        desc: 'Décrivent le <strong>contenu intellectuel</strong> de la ressource pour faciliter la recherche et la découverte. Ce sont les plus visibles pour l\'utilisateur final.',
+        examples: ['title','author','subject','description','keywords','language']
+      },
+      structurelle: {
+        title: 'Métadonnées structurelles',
+        desc: 'Décrivent la <strong>structure interne</strong> de la ressource : comment ses parties s\'articulent. Essentielles pour les livres numériques, documents multi-pages.',
+        examples: ['chapter','page','section','order','tableOfContents','hasFormat']
+      },
+      administrative: {
+        title: 'Métadonnées administratives',
+        desc: 'Gèrent le <strong>cycle de vie</strong> de la ressource : droits, accès, dates de création et modification. Cruciales pour la gouvernance des données.',
+        examples: ['rights','license','created','modified','format','identifier']
+      }
+    };
+
+    function showType(type) {
+      const d = typeData[type];
+      const c = document.getElementById('type-content');
+      c.innerHTML = `<div class="type-content-title">${d.title}</div><div class="type-content-desc">${d.desc}</div><div class="type-examples">${d.examples.map(e => `<span class="type-ex">${e}</span>`).join('')}</div>`;
+      document.querySelectorAll('.type-tab').forEach(b => b.classList.remove('active'));
+      event.target.classList.add('active');
+    }
+
+    // ── ONTOLOGY GRAPH
+    (function(){
+      const nodes = [
+        { id:'thing',   x:220, y:30,  label:'Thing',      info:'Concept racine de toute ontologie OWL',             c:'#94A3B8', tc:'#64748B' },
+        { id:'living',  x:120, y:100, label:'Living Thing',info:'Être vivant — classe intermédiaire',               c:'#60A5FA', tc:'#2563EB' },
+        { id:'org',     x:320, y:100, label:'Organization',info:'Entité organisationnelle — entreprise, ONG…',      c:'#A78BFA', tc:'#7C3AED' },
+        { id:'animal',  x:70,  y:190, label:'Animal',      info:'Classe : tout être vivant non végétal',            c:'#34D399', tc:'#059669' },
+        { id:'plant',   x:190, y:190, label:'Plant',       info:'Classe : végétaux, arbres, plantes',               c:'#34D399', tc:'#059669' },
+        { id:'company', x:310, y:190, label:'Company',     info:'Sous-classe : entreprise à but lucratif',          c:'#A78BFA', tc:'#7C3AED' },
+        { id:'ngo',     x:390, y:190, label:'NGO',         info:'Sous-classe : organisation sans but lucratif',     c:'#A78BFA', tc:'#7C3AED' },
+        { id:'mammal',  x:30,  y:270, label:'Mammifère',   info:'Classe : animal à sang chaud, vertébré',          c:'#34D399', tc:'#059669' },
+        { id:'applef',  x:120, y:270, label:'🍎 Apple',    info:'Instance : fruit du pommier — classe Fruit/Plant', c:'#34D399', tc:'#059669' },
+        { id:'applec',  x:270, y:270, label:'Apple Inc.',  info:'Instance : entreprise tech (Cupertino, 1976)',     c:'#A78BFA', tc:'#7C3AED' },
+        { id:'google',  x:370, y:270, label:'Google',      info:'Instance : entreprise tech (Mountain View, 1998)', c:'#A78BFA', tc:'#7C3AED' }
+      ];
+      const edges = [
+        ['thing','living'],['thing','org'],
+        ['living','animal'],['living','plant'],
+        ['org','company'],['org','ngo'],
+        ['animal','mammal'],['plant','applef'],
+        ['company','applec'],['company','google']
+      ];
+
+      const svg = document.getElementById('onto-svg');
+      const tooltip = document.getElementById('graph-tooltip');
+      let html = '';
+
+      // Edges
+      edges.forEach(([a,b]) => {
+        const na = nodes.find(n=>n.id===a), nb = nodes.find(n=>n.id===b);
+        html += `<line x1="${na.x}" y1="${na.y}" x2="${nb.x}" y2="${nb.y}" stroke="#CBD5E1" stroke-width="1.5" stroke-dasharray="4,3"/>`;
+      });
+
+      // Nodes
+      nodes.forEach(n => {
+        const r = 22;
+        html += `<g class="onto-node" data-info="${n.info}" style="cursor:pointer">
+          <circle cx="${n.x}" cy="${n.y}" r="${r}" fill="${n.c}20" stroke="${n.c}" stroke-width="2"/>
+          <text x="${n.x}" y="${n.y + r + 14}" text-anchor="middle" fill="${n.tc}" font-size="10" font-family="JetBrains Mono, monospace" font-weight="500">${n.label}</text>
+        </g>`;
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('.onto-node').forEach((g, i) => {
+        const node = nodes[i];
+        g.addEventListener('mouseenter', (e) => {
+          tooltip.textContent = node.info;
+          tooltip.style.opacity = '1';
+          g.querySelector('circle').setAttribute('r', '26');
+        });
+        g.addEventListener('mousemove', (e) => {
+          const rect = svg.getBoundingClientRect();
+          const container = svg.closest('.graph-container').getBoundingClientRect();
+          tooltip.style.left = (e.clientX - container.left + 12) + 'px';
+          tooltip.style.top = (e.clientY - container.top - 36) + 'px';
+        });
+        g.addEventListener('mouseleave', () => {
+          tooltip.style.opacity = '0';
+          g.querySelector('circle').setAttribute('r', '22');
+        });
+      });
+    })();
+
+    // ── VOCAB SEARCH
+    const vocabMap = {
+      'voiture':    ['Automobile',              'Thésaurus Transport — ISO 704'],
+      'auto':       ['Automobile',              'Thésaurus Transport — ISO 704'],
+      'bagnole':    ['Automobile',              'Thésaurus Transport — ISO 704'],
+      'véhicule':   ['Automobile',              'Thésaurus Transport — ISO 704'],
+      'car':        ['Automobile',              'Thésaurus Transport — ISO 704'],
+      'céphalée':   ['Céphalée',                'SNOMED CT — Concept 25064002'],
+      'mal de tête':['Céphalée',                'SNOMED CT — Concept 25064002'],
+      'migraine':   ['Céphalée (migraineuse)',  'SNOMED CT — Concept 37796009'],
+      'headache':   ['Céphalée',                'SNOMED CT — Concept 25064002'],
+      'ordinateur': ['Ordinateur',              'Thésaurus Informatique — RAMEAU'],
+      'ordi':       ['Ordinateur',              'Thésaurus Informatique — RAMEAU'],
+      'pc':         ['Ordinateur personnel',    'Thésaurus Informatique — RAMEAU'],
+      'chien':      ['Chien domestique',        'Wikidata — Q144'],
+      'dog':        ['Chien domestique',        'Wikidata — Q144'],
+      'canis':      ['Chien domestique',        'Wikidata — Q144'],
+      'apple':      ['⚠️ Homonymie — Apple (fruit) ou Apple Inc. ?', 'Wikidata — Q89 / Q312'],
+      'film':       ['Œuvre cinématographique', 'Thésaurus Audiovisuel — FIAF'],
+      'movie':      ['Œuvre cinématographique', 'Thésaurus Audiovisuel — FIAF'],
+      'cinéma':     ['Cinématographie',         'Thésaurus Audiovisuel — FIAF'],
+    };
+
+    function searchVocab(val) {
+      const v = val.trim().toLowerCase();
+      const r = document.getElementById('vocab-result');
+      if(v && vocabMap[v]) {
+        document.getElementById('vocab-term').textContent = vocabMap[v][0];
+        document.getElementById('vocab-source').textContent = 'Source : ' + vocabMap[v][1];
+        r.classList.add('show');
+      } else {
+        r.classList.remove('show');
+      }
+    }
+
+    function fillVocab(word) {
+      const input = document.getElementById('vocab-input');
+      input.value = word;
+      searchVocab(word);
+    }
+
+    // ── VOCAB TYPE CARDS
+    function selectVocabType(el, idx) {
+      document.querySelectorAll('.vocab-type-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+    }
+  </script>
+</body>
+</html>
